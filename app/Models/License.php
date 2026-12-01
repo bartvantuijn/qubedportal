@@ -19,6 +19,7 @@ class License extends Model
     protected function casts(): array
     {
         return [
+            'expires_at' => 'date',
             'verified_at' => 'datetime',
         ];
     }
