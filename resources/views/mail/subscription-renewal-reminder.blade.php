@@ -1,17 +1,26 @@
 <x-mail::message>
 # {{ __('Herinnering: abonnementen verlengen') }}
 
+{{ __('Hallo,') }}
+
 {{ __('De volgende jaarlijkse abonnementen moeten volgende week opnieuw gefactureerd worden:') }}
 
-<x-mail::table>
-| {{ __('Klant') }} | {{ __('Product') }} | {{ __('Prijs') }} | {{ __('Verlengdatum') }} |
-| :--- | :--- | ---: | :--- |
 @foreach ($subscriptions as $subscription)
-| {{ $subscription->client->name }} | {{ $subscription->product->name }} | € {{ number_format((float) $subscription->price, 2, ',', '.') }} | {{ $subscription->start?->format('d-m') }} |
+<x-mail::panel>
+**{{ $subscription->product->name }}**
+
+{{ __('Klant') }}: {{ $subscription->client->name }}<br>
+{{ __('Prijs') }}: € {{ number_format((float) $subscription->price, 2, ',', '.') }}<br>
+{{ __('Verlengdatum') }}: {{ $subscription->start?->format('d-m') }}
+</x-mail::panel>
 @endforeach
-</x-mail::table>
 
 {{ __('Maak de volgende factuur vóór de verlengdatum aan.') }}
 
-{{ config('app.name') }}
+<x-mail::button :url="url('/subscriptions')">
+{{ __('Bekijk abonnementen') }}
+</x-mail::button>
+
+{{ __('Met vriendelijke groet,') }}<br>
+Qubed Group
 </x-mail::message>

@@ -1,17 +1,26 @@
 <x-mail::message>
 # {{ __('Herinnering: openstaande facturen') }}
 
+{{ __('Hallo,') }}
+
 {{ __('De volgende facturen staan nog als verzonden en onbetaald in Portal:') }}
 
-<x-mail::table>
-| {{ __('Factuurnummer') }} | {{ __('Klant') }} | {{ __('Vervaldatum') }} | {{ __('Totaal') }} |
-| :--- | :--- | :--- | ---: |
 @foreach ($invoices as $invoice)
-| {{ $invoice->invoice_number }} | {{ $invoice->client->name }} | {{ $invoice->due_date?->format('d-m-Y') }} | € {{ number_format((float) $invoice->total, 2, ',', '.') }} |
+<x-mail::panel>
+**{{ __('Factuur :number', ['number' => $invoice->invoice_number]) }}**
+
+{{ __('Klant') }}: {{ $invoice->client->name }}<br>
+{{ __('Vervaldatum') }}: {{ $invoice->due_date?->format('d-m-Y') }}<br>
+{{ __('Totaal') }}: € {{ number_format((float) $invoice->total, 2, ',', '.') }}
+</x-mail::panel>
 @endforeach
-</x-mail::table>
 
 {{ __('Werk een factuur bij zodra de betaling is ontvangen.') }}
 
-{{ config('app.name') }}
+<x-mail::button :url="url('/invoices')">
+{{ __('Bekijk facturen') }}
+</x-mail::button>
+
+{{ __('Met vriendelijke groet,') }}<br>
+Qubed Group
 </x-mail::message>
