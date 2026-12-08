@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Mail;
 
 class SendSubscriptionRenewalReminder extends Command
 {
-    protected $signature = 'subscriptions:remind-renewals';
+    protected $signature = 'subscriptions:remind-renewals {--to=}';
 
     protected $description = 'Send reminders for yearly subscriptions that renew in one week';
 
@@ -35,7 +35,7 @@ class SendSubscriptionRenewalReminder extends Command
             return self::SUCCESS;
         }
 
-        $recipient = Setting::singleton()->get('invoice', config('invoice'))['email'] ?? null;
+        $recipient = $this->option('to') ?: (Setting::singleton()->get('invoice', config('invoice'))['email'] ?? null);
 
         if (blank($recipient)) {
             $this->warn('No subscription reminder recipient is configured.');

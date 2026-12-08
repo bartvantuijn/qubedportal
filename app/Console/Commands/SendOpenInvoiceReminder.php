@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Mail;
 
 class SendOpenInvoiceReminder extends Command
 {
-    protected $signature = 'invoices:remind-open';
+    protected $signature = 'invoices:remind-open {--to=}';
 
     protected $description = 'Send the monthly reminder for invoices that are still sent and unpaid';
 
@@ -34,7 +34,7 @@ class SendOpenInvoiceReminder extends Command
             return self::SUCCESS;
         }
 
-        $recipient = Setting::singleton()->get('invoice', config('invoice'))['email'] ?? null;
+        $recipient = $this->option('to') ?: (Setting::singleton()->get('invoice', config('invoice'))['email'] ?? null);
 
         if (blank($recipient)) {
             $this->warn('No invoice reminder recipient is configured.');
