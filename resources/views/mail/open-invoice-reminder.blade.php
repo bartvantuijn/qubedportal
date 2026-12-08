@@ -1,17 +1,17 @@
 <x-mail::message>
-# {{ __('Open invoices') }}
+# {{ __('Herinnering: openstaande facturen') }}
 
-{{ __('The following invoices are still marked as sent and unpaid:') }}
+{{ __('De volgende facturen staan nog als verzonden en onbetaald in Portal:') }}
 
 <x-mail::table>
-| {{ __('Invoice') }} | {{ __('Client') }} | {{ __('Due date') }} | {{ __('Total') }} |
+| {{ __('Factuurnummer') }} | {{ __('Klant') }} | {{ __('Vervaldatum') }} | {{ __('Totaal') }} |
 | :--- | :--- | :--- | ---: |
 @foreach ($invoices as $invoice)
 | {{ $invoice->invoice_number }} | {{ $invoice->client->name }} | {{ $invoice->due_date?->format('d-m-Y') }} | € {{ number_format((float) $invoice->total, 2, ',', '.') }} |
 @endforeach
 </x-mail::table>
 
-{{ __('Please update an invoice once payment has been received.') }}
+{{ __('Werk een factuur bij zodra de betaling is ontvangen.') }}
 
 {{ config('app.name') }}
 </x-mail::message>

@@ -17,9 +17,11 @@ class SendOpenInvoiceReminder extends Command
 
     public function handle(): int
     {
+        $isTestRecipient = filled($this->option('to'));
+
         $key = 'open-invoices:' . now()->format('Y-m');
 
-        if (ReminderDelivery::query()->where('key', $key)->exists()) {
+        if (! $isTestRecipient && ReminderDelivery::query()->where('key', $key)->exists()) {
             return self::SUCCESS;
         }
 
@@ -37,17 +39,19 @@ class SendOpenInvoiceReminder extends Command
         $recipient = $this->option('to') ?: (Setting::singleton()->get('invoice', config('invoice'))['email'] ?? null);
 
         if (blank($recipient)) {
-            $this->warn('No invoice reminder recipient is configured.');
+            $this->warn('Geen e-mailadres voor factuurherinneringen ingesteld.');
 
             return self::FAILURE;
         }
 
         Mail::to($recipient)->send(new OpenInvoiceReminderMail($invoices));
 
-        ReminderDelivery::create([
-            'key' => $key,
-            'sent_at' => now(),
-        ]);
+        if (! $isTestRecipient) {
+            ReminderDelivery::create([
+                'key' => $key,
+                'sent_at' => now(),
+            ]);
+        }
 
         return self::SUCCESS;
     }

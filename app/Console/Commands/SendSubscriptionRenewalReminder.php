@@ -17,6 +17,8 @@ class SendSubscriptionRenewalReminder extends Command
 
     public function handle(): int
     {
+        $isTestRecipient = filled($this->option('to'));
+
         $renewalDate = now()->addWeek();
 
         $subscriptions = Subscription::query()
@@ -26,9 +28,9 @@ class SendSubscriptionRenewalReminder extends Command
             ->with(['client', 'product'])
             ->get()
             ->filter(fn (Subscription $subscription): bool => $subscription->start->format('m-d') === $renewalDate->format('m-d'))
-            ->filter(fn (Subscription $subscription): bool => ! ReminderDelivery::query()
+            ->when(! $isTestRecipient, fn ($subscriptions) => $subscriptions->filter(fn (Subscription $subscription): bool => ! ReminderDelivery::query()
                 ->where('key', $this->deliveryKey($subscription, $renewalDate->year))
-                ->exists())
+                ->exists()))
             ->values();
 
         if ($subscriptions->isEmpty()) {
@@ -38,17 +40,19 @@ class SendSubscriptionRenewalReminder extends Command
         $recipient = $this->option('to') ?: (Setting::singleton()->get('invoice', config('invoice'))['email'] ?? null);
 
         if (blank($recipient)) {
-            $this->warn('No subscription reminder recipient is configured.');
+            $this->warn('Geen e-mailadres voor abonnementsherinneringen ingesteld.');
 
             return self::FAILURE;
         }
 
         Mail::to($recipient)->send(new SubscriptionRenewalReminderMail($subscriptions));
 
-        $subscriptions->each(fn (Subscription $subscription) => ReminderDelivery::create([
-            'key' => $this->deliveryKey($subscription, $renewalDate->year),
-            'sent_at' => now(),
-        ]));
+        if (! $isTestRecipient) {
+            $subscriptions->each(fn (Subscription $subscription) => ReminderDelivery::create([
+                'key' => $this->deliveryKey($subscription, $renewalDate->year),
+                'sent_at' => now(),
+            ]));
+        }
 
         return self::SUCCESS;
     }

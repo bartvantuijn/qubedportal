@@ -19,7 +19,7 @@ class SubscriptionRenewalReminderMail extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: __('Subscription renewal reminder'));
+        return new Envelope(subject: __('Herinnering abonnementen verlengen'));
     }
 
     public function content(): Content

@@ -19,7 +19,7 @@ class OpenInvoiceReminderMail extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: __('Open invoice reminder'));
+        return new Envelope(subject: __('Herinnering openstaande facturen'));
     }
 
     public function content(): Content
