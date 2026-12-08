@@ -11,7 +11,8 @@ use Illuminate\Support\Collection;
 
 class OpenInvoiceReminderMail extends Mailable
 {
-    use Queueable, SerializesModels;
+    use Queueable;
+    use SerializesModels;
 
     /** @param Collection<int, \App\Models\Invoice> $invoices */
     public function __construct(public readonly Collection $invoices) {}

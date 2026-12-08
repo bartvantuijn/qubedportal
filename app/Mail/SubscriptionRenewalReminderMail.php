@@ -11,7 +11,8 @@ use Illuminate\Support\Collection;
 
 class SubscriptionRenewalReminderMail extends Mailable
 {
-    use Queueable, SerializesModels;
+    use Queueable;
+    use SerializesModels;
 
     /** @param Collection<int, \App\Models\Subscription> $subscriptions */
     public function __construct(public readonly Collection $subscriptions) {}
