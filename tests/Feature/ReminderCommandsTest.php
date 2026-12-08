@@ -35,10 +35,14 @@ class ReminderCommandsTest extends TestCase
             'paid_at' => now(),
         ]);
 
-        Artisan::call('invoices:remind-open');
+        Artisan::call('invoices:remind-open', [
+            '--to' => 'development@qubedgroup.com',
+        ]);
         Artisan::call('invoices:remind-open');
 
-        Mail::assertSent(OpenInvoiceReminderMail::class, 1);
+        Mail::assertSent(OpenInvoiceReminderMail::class, function (OpenInvoiceReminderMail $mail): bool {
+            return $mail->hasTo('development@qubedgroup.com');
+        });
         $this->assertDatabaseCount('reminder_deliveries', 1);
     }
 
