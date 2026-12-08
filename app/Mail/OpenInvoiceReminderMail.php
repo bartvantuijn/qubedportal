@@ -24,6 +24,6 @@ class OpenInvoiceReminderMail extends Mailable
 
     public function content(): Content
     {
-        return new Content(view: 'mail.open-invoice-reminder');
+        return new Content(markdown: 'mail.open-invoice-reminder');
     }
 }
