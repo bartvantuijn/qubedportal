@@ -38,11 +38,16 @@ class ReminderCommandsTest extends TestCase
         Artisan::call('invoices:remind-open', [
             '--to' => 'development@qubedgroup.com',
         ]);
-        Artisan::call('invoices:remind-open');
 
         Mail::assertSent(OpenInvoiceReminderMail::class, function (OpenInvoiceReminderMail $mail): bool {
             return $mail->hasTo('development@qubedgroup.com');
         });
+        $this->assertDatabaseCount('reminder_deliveries', 0);
+
+        Artisan::call('invoices:remind-open');
+        Artisan::call('invoices:remind-open');
+
+        Mail::assertSent(OpenInvoiceReminderMail::class, 2);
         $this->assertDatabaseCount('reminder_deliveries', 1);
     }
 
@@ -78,10 +83,17 @@ class ReminderCommandsTest extends TestCase
 
         Artisan::call('subscriptions:remind-renewals');
         Artisan::call('subscriptions:remind-renewals');
+        Artisan::call('subscriptions:remind-renewals', [
+            '--to' => 'development@qubedgroup.com',
+        ]);
 
         Mail::assertSent(SubscriptionRenewalReminderMail::class, function (SubscriptionRenewalReminderMail $mail) use ($included): bool {
             return $mail->subscriptions->pluck('id')->all() === [$included->id];
         });
+        Mail::assertSent(SubscriptionRenewalReminderMail::class, function (SubscriptionRenewalReminderMail $mail): bool {
+            return $mail->hasTo('development@qubedgroup.com');
+        });
+        Mail::assertSent(SubscriptionRenewalReminderMail::class, 2);
         $this->assertDatabaseHas('reminder_deliveries', [
             'key' => "subscription-renewal:{$included->id}:{$renewalDate->year}",
         ]);
