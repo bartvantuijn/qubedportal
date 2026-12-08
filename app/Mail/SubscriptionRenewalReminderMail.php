@@ -1,0 +1,28 @@
+<?php
+
+namespace App\Mail;
+
+use Illuminate\Bus\Queueable;
+use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Content;
+use Illuminate\Mail\Mailables\Envelope;
+use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Collection;
+
+class SubscriptionRenewalReminderMail extends Mailable
+{
+    use Queueable, SerializesModels;
+
+    /** @param Collection<int, \App\Models\Subscription> $subscriptions */
+    public function __construct(public readonly Collection $subscriptions) {}
+
+    public function envelope(): Envelope
+    {
+        return new Envelope(subject: __('Subscription renewal reminder'));
+    }
+
+    public function content(): Content
+    {
+        return new Content(view: 'mail.subscription-renewal-reminder');
+    }
+}
