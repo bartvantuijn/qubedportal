@@ -24,6 +24,6 @@ class SubscriptionRenewalReminderMail extends Mailable
 
     public function content(): Content
     {
-        return new Content(view: 'mail.subscription-renewal-reminder');
+        return new Content(markdown: 'mail.subscription-renewal-reminder');
     }
 }
